@@ -3,6 +3,7 @@ import { apiClient } from "@/lib/api";
 import { ALL_MESSAGES } from "@/lib/messages";
 import {
   createCheckout,
+  resumeCheckout,
   forgetExamCheckoutResume,
   getPurchaseStatus,
   readExamCheckoutResume,
@@ -96,4 +97,25 @@ test("category checkout resumes only the matching purchase and a canonical categ
   forgetExamCheckoutResume(id);
   rememberCategoryCheckoutResume("//evil.example", id);
   expect(readCategoryCheckoutResume(id)).toBeNull();
+});
+
+
+test.each(["ar", "nl", "fr", "en"])("resume checkout sends selected locale %s", async (locale) => {
+  const id = "1c0c5a1b-9ab6-4f59-a9ac-31a87910fc64";
+  const result = { purchaseId: id, checkoutUrl: "https://checkout.stripe.com/example" };
+  jest.mocked(apiClient.post).mockResolvedValue(response(result));
+  await expect(resumeCheckout(id, locale)).resolves.toEqual(result);
+  expect(apiClient.post).toHaveBeenCalledWith(`/purchases/${id}/resume?locale=${locale}`, {});
+});
+
+test("resume checkout remains compatible without locale", async () => {
+  const id = "1c0c5a1b-9ab6-4f59-a9ac-31a87910fc64";
+  jest.mocked(apiClient.post).mockResolvedValue(response({ purchaseId: id, checkoutUrl: "https://checkout.stripe.com/example" }));
+  await resumeCheckout(id);
+  expect(apiClient.post).toHaveBeenCalledWith(`/purchases/${id}/resume`, {});
+});
+
+test("resume checkout rejects invalid purchase identifiers", async () => {
+  await expect(resumeCheckout("../invalid", "nl")).rejects.toThrow();
+  expect(apiClient.post).not.toHaveBeenCalled();
 });

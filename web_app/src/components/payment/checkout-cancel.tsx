@@ -27,7 +27,7 @@ const BENEFIT_KEYS = [
 ] as const;
 
 export function CheckoutCancel({ expired = false }: { expired?: boolean }) {
-  const { t, isRTL } = useLanguage();
+  const { language, t, isRTL } = useLanguage();
   const searchParams = useSearchParams();
   const cancelTracked = useRef(false);
 
@@ -66,7 +66,7 @@ export function CheckoutCancel({ expired = false }: { expired?: boolean }) {
     setResumeError(null);
 
     try {
-      const checkout = await resumeCheckout(purchaseId);
+      const checkout = await resumeCheckout(purchaseId, language);
       window.location.assign(checkout.checkoutUrl);
     } catch (err) {
       const status = (

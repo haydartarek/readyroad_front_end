@@ -309,7 +309,7 @@ export function PricingSection({ resumeCheckout = false }: { resumeCheckout?: bo
                   "group relative flex h-full min-w-0 flex-col overflow-visible rounded-2xl border px-4 pb-4 pt-8 transition-all duration-300 sm:px-5 md:rounded-[20px] xl:rounded-[24px] xl:px-5 xl:pb-5 xl:pt-8",
                   "hover:-translate-y-0.5 hover:shadow-lg xl:hover:-translate-y-1 xl:hover:shadow-xl",
                   featured
-                    ? "order-first z-10 border-secondary bg-secondary text-secondary-foreground shadow-xl shadow-secondary/20 md:col-span-2 xl:order-none xl:col-span-1"
+                    ? "z-10 border-secondary bg-secondary text-secondary-foreground shadow-xl shadow-secondary/20"
                     : "border-border bg-card text-card-foreground shadow-sm hover:border-primary/25 hover:shadow-primary/10",
                 ].join(" ")}
               >

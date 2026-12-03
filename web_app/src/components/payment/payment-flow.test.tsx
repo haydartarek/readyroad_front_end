@@ -4,13 +4,13 @@ import { CheckoutSuccess } from "./checkout-success";
 import { CheckoutCancel } from "./checkout-cancel";
 import { PlanSelection } from "./plan-selection";
 import { translateMessage } from "@/lib/messages";
-import { createCheckout, getPurchaseStatus, forgetCheckoutRequest, rememberExamCheckoutResume } from "@/services/paymentService";
+import { createCheckout, getPurchaseStatus, forgetCheckoutRequest, rememberExamCheckoutResume, resumeCheckout } from "@/services/paymentService";
 import { COOKIE_CONSENT_CHANGED_EVENT } from "@/lib/cookie-consent";
 import { GOOGLE_ANALYTICS_ID } from "@/lib/google-analytics";
 
 jest.mock("@/services/paymentService", () => ({
   ...jest.requireActual("@/services/paymentService"),
-  createCheckout: jest.fn(), getPurchaseStatus: jest.fn(), forgetCheckoutRequest: jest.fn(),
+  createCheckout: jest.fn(), getPurchaseStatus: jest.fn(), forgetCheckoutRequest: jest.fn(), resumeCheckout: jest.fn(),
 }));
 const mockPush = jest.fn();
 const mockReplace = jest.fn();
@@ -178,4 +178,19 @@ test("a confirmed exam paywall purchase resumes the exact same exam", async () =
   expect(mockReplace).toHaveBeenCalledWith(
     "/exam/42",
   );
+});
+
+describe.each(["ar", "nl", "fr", "en"] as const)("checkout resume locale %s", (locale) => {
+  test.each([410, 423])("handles response %s without creating another checkout", async (status) => {
+    mockLocale = locale;
+    mockQuery = `purchaseId=${id}`;
+    jest.mocked(resumeCheckout).mockRejectedValueOnce({ response: { status } });
+    render(<CheckoutCancel />);
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: translateMessage(locale, "payment.cancel_secondary") }));
+    });
+    expect(resumeCheckout).toHaveBeenCalledWith(id, locale);
+    expect(screen.getByRole("alert")).toHaveTextContent(translateMessage(locale, status === 410 ? "payment.expired" : "payment.checkout_error"));
+    expect(createCheckout).not.toHaveBeenCalled();
+  });
 });

@@ -66,7 +66,7 @@ export async function getAccountAccess(signal?: AbortSignal) {
   return response.data;
 }
 
-export async function resumeCheckout(id: string) {
+export async function resumeCheckout(id: string, locale?: string) {
   if (!PAYMENTS_ENABLED) throw new Error("Payments are disabled");
   if (!isPurchaseId(id)) {
     throw new Error("Invalid purchase ID");
@@ -74,7 +74,7 @@ export async function resumeCheckout(id: string) {
 
   try {
     const response = await apiClient.post<CheckoutResult>(
-      `/purchases/${encodeURIComponent(id)}/resume`,
+      `/purchases/${encodeURIComponent(id)}/resume${locale ? `?locale=${encodeURIComponent(locale)}` : ""}`,
       {},
     );
     return response.data;

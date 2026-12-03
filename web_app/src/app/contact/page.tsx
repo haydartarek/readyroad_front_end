@@ -172,8 +172,8 @@ export default function ContactPage() {
         />
         <PageHeroSurface className="mb-8">
           <div className="flex min-w-0 items-start gap-4 text-start sm:gap-5">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-primary/10 ring-1 ring-primary/15">
-              <MessageSquare className="h-7 w-7 text-primary" />
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 ring-1 ring-primary/15 sm:h-14 sm:w-14 sm:rounded-2xl">
+              <MessageSquare className="h-5 w-5 text-primary sm:h-7 sm:w-7" />
             </div>
             <div className="min-w-0 flex-1 space-y-2">
               <PageHeroTitle>{pageTitle}</PageHeroTitle>
@@ -182,43 +182,39 @@ export default function ContactPage() {
               </PageHeroDescription>
             </div>
           </div>
-        </PageHeroSurface>
-
-        <section
-          aria-labelledby="contact-methods-title"
-          className="mb-6 rounded-2xl border border-border/60 bg-card/90 p-4 shadow-sm sm:p-5"
-        >
-          <h2 id="contact-methods-title" className="sr-only">
-            {t("contact.methods")}
-          </h2>
-          <div className="grid gap-5 sm:grid-cols-2">
-            <a
-              href={`mailto:${PUBLIC_CONTACT.email}`}
-              className="group flex min-w-0 items-start gap-3 rounded-md p-2 outline-none transition-colors hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <Mail className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
-              <span className="min-w-0">
-                <span className="block text-sm font-semibold">
-                  {t("contact.directEmail")}
+          <section aria-labelledby="contact-methods-title" className="mt-4 border-t border-border/60 pt-4">
+            <h2 id="contact-methods-title" className="sr-only">
+              {t("contact.methods")}
+            </h2>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <a
+                href={`mailto:${PUBLIC_CONTACT.email}`}
+                className="group flex min-w-0 items-start gap-3 rounded-md p-2 outline-none transition-colors hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <Mail className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+                <span className="min-w-0">
+                  <span className="block text-sm font-semibold">
+                    {t("contact.directEmail")}
+                  </span>
+                  <span className="block break-all text-sm text-muted-foreground" dir="ltr">
+                    {PUBLIC_CONTACT.email}
+                  </span>
                 </span>
-                <span className="block break-all text-sm text-muted-foreground" dir="ltr">
-                  {PUBLIC_CONTACT.email}
+              </a>
+              <div className="flex min-w-0 items-start gap-3 p-2">
+                <Clock3 className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+                <span className="min-w-0">
+                  <span className="block text-sm font-semibold">
+                    {t("contact.responseTime")}
+                  </span>
+                  <span className="block break-words text-sm text-muted-foreground">
+                    {t("contact.responseTimeValue")}
+                  </span>
                 </span>
-              </span>
-            </a>
-            <div className="flex min-w-0 items-start gap-3 p-2">
-              <Clock3 className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
-              <span className="min-w-0">
-                <span className="block text-sm font-semibold">
-                  {t("contact.responseTime")}
-                </span>
-                <span className="block break-words text-sm text-muted-foreground">
-                  {t("contact.responseTimeValue")}
-                </span>
-              </span>
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+        </PageHeroSurface>
 
         {/* Form */}
         <Card className="rounded-2xl border-border/60 bg-card/95 shadow-sm">

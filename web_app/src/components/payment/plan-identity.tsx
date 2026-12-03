@@ -3,7 +3,7 @@ import { CalendarCheck, CalendarRange, Trophy, Zap } from "lucide-react";
 import type { PaymentPlan } from "@/services/paymentService";
 
 export const RECOMMENDED_PAYMENT_PLAN: PaymentPlan =
-  "RIJVIA_4_WEEKS";
+  "RIJVIA_2_WEEKS";
 
 type PlanIdentityVariant =
   | "home"

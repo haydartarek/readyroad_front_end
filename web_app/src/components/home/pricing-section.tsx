@@ -11,6 +11,7 @@ import {
   CheckCircle2,
   ShieldCheck,
 } from "lucide-react";
+import { formatPlanPrice } from "@/lib/payment-prices";
 import { useLanguage } from "@/contexts/language-context";
 import { COOKIE_CONSENT_CHANGED_EVENT } from "@/lib/cookie-consent";
 import {
@@ -32,13 +33,6 @@ import {
   PAYMENT_PLANS,
   type PaymentPlan,
 } from "@/services/paymentService";
-
-const PRICE_BY_PLAN: Record<PaymentPlan, string> = {
-  RIJVIA_3_DAYS: "\u20AC2.99",
-  RIJVIA_1_WEEK: "\u20AC6.99",
-  RIJVIA_2_WEEKS: "\u20AC10.99",
-  RIJVIA_4_WEEKS: "\u20AC14.99",
-};
 
 const FEATURES = [
   "home.pricing.feature_exam",
@@ -347,20 +341,9 @@ export function PricingSection({ resumeCheckout = false }: { resumeCheckout?: bo
                         : "text-secondary",
                     ].join(" ")}
                   >
-                    {PRICE_BY_PLAN[plan]}
+                    {formatPlanPrice(plan, language)}
                   </bdi>
 
-                  <bdi
-                    dir="ltr"
-                    className={[
-                      "mt-1 block text-xs font-bold sm:text-sm xl:text-xs",
-                      featured
-                        ? "text-secondary-foreground/80"
-                        : "text-primary",
-                    ].join(" ")}
-                  >
-                    {t(`home.pricing.per_day.${plan}`)}
-                  </bdi>
 
                   <p
                     className={[

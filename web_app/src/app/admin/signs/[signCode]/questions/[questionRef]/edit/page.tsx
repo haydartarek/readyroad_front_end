@@ -27,11 +27,13 @@ type SourceResponse = { question: SourceQuestion; revision: string };
 
 const LANGUAGES: LanguageCode[] = ["EN", "AR", "NL", "FR"];
 
+const RETURN_PATHS = new Set(["/admin/signs", "/admin/signs/questions"]);
+
 function returnToSigns(value: string | null): string {
   if (!value) return "/admin/signs";
   try {
     const url = new URL(value, "http://localhost");
-    return url.origin === "http://localhost" && url.pathname === "/admin/signs"
+    return url.origin === "http://localhost" && RETURN_PATHS.has(url.pathname)
       ? `${url.pathname}${url.search}` : "/admin/signs";
   } catch {
     return "/admin/signs";

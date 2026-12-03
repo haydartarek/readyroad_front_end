@@ -31,7 +31,7 @@ test("never sends ecommerce events without explicit analytics consent", () => {
   trackPlanSelected("RIJVIA_3_DAYS");
   trackCheckoutStarted("RIJVIA_1_WEEK");
   trackCheckoutError("create_checkout", 500, "RIJVIA_1_WEEK");
-  expect(trackConfirmedPurchase("a3e40ff2-5a0b-4b44-bb67-ff918f26f120", "RIJVIA_1_WEEK")).toBe(false);
+  expect(trackConfirmedPurchase("a3e40ff2-5a0b-4b44-bb67-ff918f26f120", "RIJVIA_1_WEEK", 699, "EUR")).toBe(false);
   expect(analyticsWindow.gtag).not.toHaveBeenCalled();
 });
 
@@ -52,8 +52,8 @@ test("emits funnel events only with GA4 enabled", () => {
 test("tracks each confirmed purchase only once after consent", () => {
   analyticsWindow[disableKey] = false;
   const purchaseId = "a3e40ff2-5a0b-4b44-bb67-ff918f26f120";
-  expect(trackConfirmedPurchase(purchaseId, "RIJVIA_1_WEEK")).toBe(true);
-  expect(trackConfirmedPurchase(purchaseId, "RIJVIA_1_WEEK")).toBe(false);
+  expect(trackConfirmedPurchase(purchaseId, "RIJVIA_1_WEEK", 699, "EUR")).toBe(true);
+  expect(trackConfirmedPurchase(purchaseId, "RIJVIA_1_WEEK", 699, "EUR")).toBe(false);
   expect(analyticsWindow.gtag).toHaveBeenCalledTimes(1);
   expect(analyticsWindow.gtag).toHaveBeenCalledWith("event", "purchase", expect.objectContaining({
     transaction_id: purchaseId,
@@ -66,7 +66,7 @@ test("analytics errors never interrupt checkout", () => {
   analyticsWindow[disableKey] = false;
   analyticsWindow.gtag = jest.fn(() => { throw new Error("offline"); });
   expect(() => trackCheckoutStarted("RIJVIA_3_DAYS")).not.toThrow();
-  expect(trackConfirmedPurchase("a3e40ff2-5a0b-4b44-bb67-ff918f26f120", "RIJVIA_1_WEEK")).toBe(false);
+  expect(trackConfirmedPurchase("a3e40ff2-5a0b-4b44-bb67-ff918f26f120", "RIJVIA_1_WEEK", 699, "EUR")).toBe(false);
 });
 
 test("analytics withdrawal clears purchase markers without resending in the same page", () => {
@@ -75,7 +75,7 @@ test("analytics withdrawal clears purchase markers without resending in the same
   const marker = `rijvia.ga4.purchase.${purchaseId}`;
   window.localStorage.setItem("rijvia_theme", "dark");
 
-  expect(trackConfirmedPurchase(purchaseId, "RIJVIA_1_WEEK")).toBe(true);
+  expect(trackConfirmedPurchase(purchaseId, "RIJVIA_1_WEEK", 699, "EUR")).toBe(true);
   expect(window.localStorage.getItem(marker)).toBe("1");
 
   analyticsWindow[disableKey] = true;
@@ -87,6 +87,17 @@ test("analytics withdrawal clears purchase markers without resending in the same
   expect(window.localStorage.getItem("rijvia_theme")).toBe("dark");
 
   analyticsWindow[disableKey] = false;
-  expect(trackConfirmedPurchase(purchaseId, "RIJVIA_1_WEEK")).toBe(false);
+  expect(trackConfirmedPurchase(purchaseId, "RIJVIA_1_WEEK", 699, "EUR")).toBe(false);
   expect(analyticsWindow.gtag).toHaveBeenCalledTimes(1);
+});
+
+test("tracks the actual new weekly price and skips unconfirmed amounts", () => {
+  analyticsWindow[disableKey] = false;
+  const id = "a3e40ff2-5a0b-4b44-bb67-ff918f26f121";
+  expect(trackConfirmedPurchase(id, "RIJVIA_1_WEEK")).toBe(false);
+  expect(trackConfirmedPurchase(id, "RIJVIA_1_WEEK", 399, "USD")).toBe(false);
+  expect(analyticsWindow.gtag).not.toHaveBeenCalled();
+  expect(trackConfirmedPurchase(id, "RIJVIA_1_WEEK", 399, "EUR")).toBe(true);
+  expect(analyticsWindow.gtag).toHaveBeenCalledWith("event", "purchase", expect.objectContaining({ transaction_id: id, currency: "EUR", value: 3.99, items: [expect.objectContaining({ price: 3.99 })] }));
+  expect(trackConfirmedPurchase(id, "RIJVIA_1_WEEK", 399, "EUR")).toBe(false);
 });

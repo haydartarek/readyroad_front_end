@@ -52,6 +52,8 @@ const SITE_COPY: Record<
   {
     sharedOgAlt: string;
     homeMetadata: {
+      // Optional search title. Falls back to the visible Hero headline when unset.
+      title?: string;
       keywords: string[];
     };
     layoutMetadata: {
@@ -111,6 +113,7 @@ const SITE_COPY: Record<
   fr: {
     sharedOgAlt: "Rijvia | préparation à l'examen théorique belge",
     homeMetadata: {
+      title: "Permis théorique B en Belgique : examen blanc et leçons",
       keywords: HOME_KEYWORDS.fr,
     },
     layoutMetadata: {
@@ -133,6 +136,7 @@ const SITE_COPY: Record<
   nl: {
     sharedOgAlt: "Rijvia | voorbereiding op het Belgische theorie-examen",
     homeMetadata: {
+      title: "Theorie rijbewijs B oefenen: proefexamen en lessen",
       keywords: HOME_KEYWORDS.nl,
     },
     layoutMetadata: {

@@ -66,7 +66,7 @@ function ResetPasswordForm() {
     return (
       <AuthPageFrame
         showcase={showcase}
-        title={t("auth.reset_password_invalid_token")}
+        title={t("auth.reset_password_invalid_title")}
         subtitle={t("auth.reset_password_invalid_token")}
       >
         <div className="space-y-5 text-center">
@@ -158,7 +158,7 @@ function ResetPasswordForm() {
             <Alert
               id="reset-password-error"
               variant="destructive"
-              className="rounded-2xl border-destructive/20 bg-destructive/5 text-sm"
+              className="grid-cols-1 rounded-2xl border-destructive/20 bg-destructive/5 text-sm"
             >
               {error}
             </Alert>

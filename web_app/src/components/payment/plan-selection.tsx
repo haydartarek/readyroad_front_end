@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/contexts/auth-context";
+import { formatPlanPrice } from "@/lib/payment-prices";
 import { useLanguage } from "@/contexts/language-context";
 import { COOKIE_CONSENT_CHANGED_EVENT } from "@/lib/cookie-consent";
 import {
@@ -18,13 +19,6 @@ import {
 } from "@/components/payment/plan-identity";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { checkoutRequestId, createCheckout, forgetCheckoutRequest, PAYMENTS_ENABLED, PAYMENT_PLANS, type PaymentPlan } from "@/services/paymentService";
-
-const PRICE_BY_PLAN: Record<PaymentPlan, string> = {
-  RIJVIA_3_DAYS: "€2.99",
-  RIJVIA_1_WEEK: "€6.99",
-  RIJVIA_2_WEEKS: "€10.99",
-  RIJVIA_4_WEEKS: "€14.99",
-};
 
 export function PlanSelection() {
   const { user, isLoading, isAuthenticated } = useAuth();
@@ -130,15 +124,9 @@ export function PlanSelection() {
                   dir="ltr"
                   className="mt-5 block text-4xl font-black text-primary"
                 >
-                  {PRICE_BY_PLAN[plan]}
+                  {formatPlanPrice(plan, language)}
                 </bdi>
 
-                <bdi
-                  dir="ltr"
-                  className="mt-1 block text-sm font-semibold text-muted-foreground"
-                >
-                  {t(`home.pricing.per_day.${plan}`)}
-                </bdi>
 
                 <p className="my-5 text-sm text-muted-foreground">
                   {t("payment.extension")}

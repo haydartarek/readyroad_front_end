@@ -50,13 +50,24 @@ describe("home metadata titles", () => {
     },
   );
 
+  it("sets a separate home search title only for Dutch and French", () => {
+    expect(getHomeMetadataCopy("nl").title).toBe(
+      "Theorie rijbewijs B oefenen: proefexamen en lessen",
+    );
+    expect(getHomeMetadataCopy("fr").title).toBe(
+      "Permis théorique B en Belgique : examen blanc et leçons",
+    );
+    expect(getHomeMetadataCopy("en").title).toBeUndefined();
+    expect(getHomeMetadataCopy("ar").title).toBeUndefined();
+  });
+
   it.each([
     ["en", en],
     ["nl", nl],
     ["fr", fr],
     ["ar", ar],
   ] as const)(
-    "uses visible Home Hero content as metadata source for %s",
+    "uses the home search title, or the visible Hero headline when unset, for %s",
     async (locale, messages) => {
       mockedGetRequestLocale.mockResolvedValue(
         locale,
@@ -73,8 +84,11 @@ describe("home metadata titles", () => {
           )
           .trim();
 
-      const expectedTitle =
-        `${headline} ${messages["home.hero.headline_highlight"]} | Rijvia`;
+      const seoTitle =
+        getHomeMetadataCopy(locale).title ??
+        `${headline} ${messages["home.hero.headline_highlight"]}`;
+
+      const expectedTitle = `${seoTitle} | Rijvia`;
 
       expect(metadata.title).toEqual({
         absolute: expectedTitle,

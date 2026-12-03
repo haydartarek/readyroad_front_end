@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { getRequestLocale } from "@/lib/server/request-locale";
-import { getLocalizedTrafficSignSeo } from "@/lib/learning-seo-copy";
+import {
+  getLocalizedTrafficSignSeo,
+  shortenSignNameForTitle,
+} from "@/lib/learning-seo-copy";
 import {
   DEFAULT_APP_URL,
   getAlternateOpenGraphLocales,
@@ -147,7 +150,7 @@ async function getSignExamPageData(
     copy,
     pathname,
     canonical,
-    title: copy.title(signSeo.name),
+    title: copy.title(shortenSignNameForTitle(signSeo.name, 45)),
     intro,
     description,
     questionCount,

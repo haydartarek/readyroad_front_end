@@ -64,7 +64,7 @@ function PurchaseConfirmation({ purchaseId, username, isAuthLoading }: {
           }
 
           if (result.status === "PAID") {
-            trackConfirmedPurchase(purchaseId!, result.plan);
+            trackConfirmedPurchase(purchaseId!, result.plan, result.paidAmountMinor, result.paidCurrency);
             const categoryPath = readCategoryCheckoutResume(purchaseId!);
             if (categoryPath) {
               forgetExamCheckoutResume(purchaseId!);
@@ -105,7 +105,7 @@ function PurchaseConfirmation({ purchaseId, username, isAuthLoading }: {
     const confirmedPurchaseId = purchaseId;
     const confirmedPlan = purchase.plan;
     const onConsentChange = () => {
-      trackConfirmedPurchase(confirmedPurchaseId, confirmedPlan);
+      trackConfirmedPurchase(confirmedPurchaseId, confirmedPlan, purchase.paidAmountMinor, purchase.paidCurrency);
     };
     window.addEventListener(COOKIE_CONSENT_CHANGED_EVENT, onConsentChange);
     return () => window.removeEventListener(COOKIE_CONSENT_CHANGED_EVENT, onConsentChange);

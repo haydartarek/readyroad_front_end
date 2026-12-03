@@ -115,9 +115,6 @@ export function AdminQuestionExposure() {
               <h2 className="mt-1 break-words text-lg font-black tracking-tight text-foreground sm:text-xl">
                 {t("admin.quizzes.health.rarely_exposed")} · {t("admin.quizzes.health.heavily_exposed")}
               </h2>
-              <p className="mt-1.5 max-w-3xl text-xs leading-5 text-muted-foreground sm:text-sm">
-                {t("admin.quizzes.health.description")}
-              </p>
             </div>
           </div>
 

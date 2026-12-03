@@ -31,7 +31,7 @@ describe("learning index metadata", () => {
     const metadata = await generateLessonsMetadata();
 
     expect(metadata.title).toEqual({
-      absolute: "Belgische rijtheorie voor rijbewijs B | Rijvia",
+      absolute: "Leerstof rijbewijs B: Belgische rijtheorie | Rijvia",
     });
     expect(metadata.openGraph?.locale).toBe("nl_BE");
     expect(metadata.alternates?.canonical).toContain("/lessons");

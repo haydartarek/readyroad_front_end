@@ -340,7 +340,6 @@ export default function ExamQuestionsPage() {
         if (isServiceUnavailable(err)) setServiceUnavailable(true);
         else {
           setError(t("exam.load_failed"));
-          toast.error(t("exam.load_failed"));
         }
       } finally {
         setIsLoading(false);

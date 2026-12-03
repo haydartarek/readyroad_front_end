@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { CheckCircle2 } from "lucide-react";
+import { Check, CheckCircle2, Lock } from "lucide-react";
 
 import {
   Dialog,
@@ -13,11 +13,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/auth-context";
 import { useLanguage } from "@/contexts/language-context";
-import {
-  PlanIdentity,
-  RecommendedPlanBadge,
-  RECOMMENDED_PAYMENT_PLAN,
-} from "@/components/payment/plan-identity";
+import { formatPlanPrice } from "@/lib/payment-prices";
+import { PlanGlyph } from "@/components/payment/plan-identity";
 import {
   checkoutRequestId,
   createCheckout,
@@ -34,13 +31,6 @@ const PAYWALL_PLANS: readonly PaymentPlan[] = [
   "RIJVIA_2_WEEKS",
   "RIJVIA_4_WEEKS",
 ];
-
-const PRICE_BY_PLAN: Record<PaymentPlan, string> = {
-  RIJVIA_3_DAYS: "€2.99",
-  RIJVIA_1_WEEK: "€6.99",
-  RIJVIA_2_WEEKS: "€10.99",
-  RIJVIA_4_WEEKS: "€14.99",
-};
 
 export function FreeExamPaywall({
   open,
@@ -164,41 +154,34 @@ export function FreeExamPaywall({
     >
       <DialogContent
         dir={isRTL ? "rtl" : "ltr"}
-        className="max-h-[calc(100dvh-0.75rem)] gap-2 overflow-y-auto p-3 sm:max-w-3xl sm:gap-2 sm:p-4"
+        className="max-h-[calc(100dvh-1rem)] gap-6 overflow-y-auto p-4 sm:max-w-2xl sm:p-6"
       >
-        <DialogHeader className={isRTL ? "text-right sm:text-right" : "text-left sm:text-left"}>
-          <DialogTitle className="text-lg font-black sm:text-2xl">
+        <DialogHeader className={isRTL ? "pr-8 text-right sm:text-right" : "pl-0 pr-8 text-left sm:text-left"}>
+          <DialogTitle className="text-xl font-black leading-snug text-secondary sm:text-2xl">
             {t(categoryCode ? "category_exam.title" : "exam.paywall.title", { number: nextQuestionNumber })}
           </DialogTitle>
 
-          <DialogDescription className={["text-xs leading-4 sm:text-sm sm:leading-5", isRTL ? "text-right" : "text-left"].join(" ")}>
+          <DialogDescription className={["text-sm leading-6 text-muted-foreground sm:text-base", isRTL ? "text-right" : "text-left"].join(" ")}>
             {t(categoryCode ? "category_exam.paywall_description" : "exam.paywall.description", { number: nextQuestionNumber })}
           </DialogDescription>
         </DialogHeader>
 
-        {!categoryCode && <div className="rounded-xl border border-primary/20 bg-primary/5 px-3 py-2 text-start text-xs font-semibold sm:px-4 sm:py-2.5 sm:text-sm">
-          <span className="inline-flex items-start gap-2">
-            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-            {t("exam.paywall.answers_saved", { number: nextQuestionNumber })}
-          </span>
-        </div>}
-
-        <div className="rounded-xl border bg-muted/30 px-3 py-2 sm:rounded-2xl sm:px-4 sm:py-3">
-          <div className="flex items-end justify-between gap-4">
-            <div className="text-start">
+        <section className="space-y-2">
+          <div className="flex items-baseline justify-between gap-4">
+            <p className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
               <bdi
                 dir="ltr"
-                className="text-xl font-black tracking-tight text-foreground sm:text-2xl"
+                className="text-2xl font-black tracking-tight text-foreground"
               >
                 {safeCompletedQuestions} / {safeTotalQuestions}
               </bdi>
 
-              <p className="mt-0.5 text-xs font-bold text-foreground sm:mt-1 sm:text-sm">
+              <span className="text-sm font-semibold text-muted-foreground">
                 {t("exam.paywall.progress_label")}
-              </p>
-            </div>
+              </span>
+            </p>
 
-            <span className="text-xs font-bold text-muted-foreground">
+            <span className="text-sm font-bold text-muted-foreground">
               {progressPercent}%
             </span>
           </div>
@@ -209,7 +192,7 @@ export function FreeExamPaywall({
             aria-valuemin={0}
             aria-valuemax={safeTotalQuestions}
             aria-valuenow={safeCompletedQuestions}
-            className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-muted sm:mt-2 sm:h-2"
+            className="h-2 overflow-hidden rounded-full bg-muted"
           >
             <div
               className="h-full rounded-full bg-primary transition-[width]"
@@ -217,24 +200,33 @@ export function FreeExamPaywall({
             />
           </div>
 
-          <p className="mt-1 text-start text-[11px] font-medium text-muted-foreground sm:mt-1.5 sm:text-xs">
+          <p className="text-sm text-muted-foreground">
             {t("exam.paywall.remaining", {
               count: remainingQuestions,
             })}
           </p>
-        </div>
 
-        <div>
-          <p className="mb-1 text-start text-xs font-black sm:mb-2 sm:text-sm">
+          {!categoryCode && (
+            <p className="flex items-start gap-2 pt-1 text-sm font-semibold text-foreground">
+              <CheckCircle2
+                className="mt-0.5 h-4 w-4 shrink-0 text-primary"
+                aria-hidden
+              />
+              <span>
+                {t("exam.paywall.answers_saved", { number: nextQuestionNumber })}
+              </span>
+            </p>
+          )}
+        </section>
+
+        <section className="space-y-3">
+          <p className="text-start text-base font-black text-secondary">
             {t("exam.paywall.choose_plan")}
           </p>
 
-          <div className="grid gap-2 md:grid-cols-3 md:gap-3">
+          <div className="grid gap-3 md:grid-cols-3 md:gap-4 md:pt-3">
             {PAYWALL_PLANS.map((plan) => {
-              const selected =
-                selectedPlan === plan;
-
-              const recommended = plan === RECOMMENDED_PAYMENT_PLAN;
+              const selected = selectedPlan === plan;
 
               return (
                 <button
@@ -242,61 +234,63 @@ export function FreeExamPaywall({
                   type="button"
                   aria-pressed={selected}
                   data-testid={`exam-paywall-${plan}`}
-                  onClick={() =>
-                    setSelectedPlan(plan)
-                  }
+                  onClick={() => setSelectedPlan(plan)}
                   className={[
-                    "relative grid min-h-0 grid-cols-[1fr_auto] items-center gap-x-3 rounded-xl border-2 px-3 py-2 text-start transition md:flex md:min-h-[132px] md:flex-col md:items-stretch md:rounded-2xl md:px-3.5 md:py-4",
-                    recommended ? "border-secondary bg-secondary text-secondary-foreground shadow-xl shadow-secondary/20 hover:border-primary [&_.text-foreground]:text-secondary-foreground [&_.text-muted-foreground]:text-secondary-foreground/85" : selected ? "border-primary bg-primary/10 shadow-md" : "border-border bg-card hover:border-primary/40",
-                    selected && recommended ? "ring-2 ring-primary ring-offset-2" : "",
+                    "relative flex items-center gap-3 rounded-2xl border-2 p-4 text-start outline-none transition focus-visible:ring-[3px] focus-visible:ring-ring/50 md:flex-col md:items-stretch md:gap-3 md:px-4 md:pb-5 md:pt-6 md:text-center",
+                    selected
+                      ? "border-primary bg-primary/5 shadow-sm"
+                      : "border-border bg-card hover:border-primary/50",
                   ].join(" ")}
                 >
-                  <RecommendedPlanBadge
-                    label={t(`home.pricing.badge.${plan}`)}
-                    variant="compact"
-                    featured={recommended}
-                  />
-
-                  <PlanIdentity
-                    plan={plan}
-                    label={t(`payment.plan.${plan}`)}
-                    featured={recommended}
-                    variant="paywall"
-                    labelAs="p"
-                  />
-
-                  <p className={recommended ? "hidden text-sm leading-5 font-semibold text-secondary-foreground/90 md:mt-2 md:block md:text-center" : "hidden text-sm leading-5 font-semibold text-foreground/80 md:mt-2 md:block md:text-center"}>
-                    {t(`home.pricing.tagline.${plan}`)}
-                  </p>
-
-                  <div
-                    className="col-start-2 row-start-1 flex items-center gap-1.5 self-center justify-self-start md:contents"
-                    dir="ltr"
+                  <span
+                    aria-hidden
+                    className={[
+                      "grid h-5 w-5 shrink-0 place-items-center rounded-full border-2 transition md:absolute md:end-3 md:top-3",
+                      selected
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-border bg-background",
+                    ].join(" ")}
                   >
-                  <bdi
-                    dir="ltr"
-                    className="text-lg font-black text-primary md:mx-auto md:mt-auto md:block md:self-center md:pt-3 md:text-2xl"
-                  >
-                    {PRICE_BY_PLAN[plan]}
-                  </bdi>
-                    <RecommendedPlanBadge
-                      label={t(`home.pricing.badge.${plan}`)}
-                      variant="inline"
-                      featured={recommended}
-                    />
+                    {selected ? (
+                      <Check className="h-3 w-3" strokeWidth={3} />
+                    ) : null}
+                  </span>
+
+                  <div className="min-w-0 flex-1 space-y-1 md:flex-none">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 md:justify-center">
+                      <PlanGlyph
+                        plan={plan}
+                        className="h-4 w-4 shrink-0 text-secondary"
+                      />
+                      <p className="text-base font-black text-foreground">
+                        {t(`payment.plan.${plan}`)}
+                      </p>
+                      <span className="shrink-0 rounded-full bg-secondary px-2.5 py-0.5 text-xs font-bold text-secondary-foreground md:absolute md:start-1/2 md:top-0 md:-translate-y-1/2 md:whitespace-nowrap md:px-3 md:ltr:-translate-x-1/2 md:rtl:translate-x-1/2">
+                        {t(`home.pricing.badge.${plan}`)}
+                      </span>
+                    </div>
+
+                    <p className="hidden text-sm leading-5 text-muted-foreground md:block">
+                      {t(`home.pricing.tagline.${plan}`)}
+                    </p>
                   </div>
 
-                  <bdi
-                    dir="ltr"
-                    className={recommended ? "col-start-2 row-start-2 self-start text-xs font-bold text-secondary-foreground/90 md:mt-1 md:block md:w-full md:text-center md:text-sm" : "col-start-2 row-start-2 self-start text-xs font-bold text-foreground/80 md:mt-1 md:block md:w-full md:text-center md:text-sm"}
-                  >
-                    {t(`home.pricing.per_day.${plan}`)}
-                  </bdi>
+                  <div className="shrink-0 text-end md:text-center" dir="ltr">
+                    <bdi
+                      dir="ltr"
+                      className={[
+                        "block text-xl font-black md:text-3xl",
+                        selected ? "text-primary" : "text-foreground",
+                      ].join(" ")}
+                    >
+                      {formatPlanPrice(plan, language)}
+                    </bdi>
+                  </div>
                 </button>
               );
             })}
           </div>
-        </div>
+        </section>
 
         {error ? (
           <p
@@ -307,30 +301,35 @@ export function FreeExamPaywall({
           </p>
         ) : null}
 
-        <Button
-          size="lg"
-          className="w-full gap-2 bg-emerald-600 text-white shadow-md shadow-emerald-600/25 hover:bg-emerald-700"
-          disabled={
-            busy ||
-            !PAYMENTS_ENABLED
-          }
-          onClick={() =>
-            void continueToCheckout()
-          }
-        >
-          {busy ? (
-            t("payment.opening")
-          ) : (
-            <>
-              <span>{t(categoryCode ? "category_exam.continue" : "exam.paywall.continue", { number: nextQuestionNumber })}</span>
-              <bdi dir="ltr">{PRICE_BY_PLAN[selectedPlan]}</bdi>
-            </>
-          )}
-        </Button>
+        <div className="space-y-3">
+          <Button
+            size="lg"
+            className="h-12 w-full gap-2 text-base font-black shadow-md shadow-primary/20"
+            disabled={busy || !PAYMENTS_ENABLED}
+            onClick={() => void continueToCheckout()}
+          >
+            {busy ? (
+              t("payment.opening")
+            ) : (
+              <>
+                <span>
+                  {t(
+                    categoryCode
+                      ? "category_exam.continue"
+                      : "exam.paywall.continue",
+                    { number: nextQuestionNumber },
+                  )}
+                </span>
+                <bdi dir="ltr">{formatPlanPrice(selectedPlan, language)}</bdi>
+              </>
+            )}
+          </Button>
 
-        <p className="text-center text-[11px] font-medium text-muted-foreground sm:text-xs">
-          {t("exam.paywall.trust")}
-        </p>
+          <p className="flex items-center justify-center gap-2 text-center text-sm font-medium text-muted-foreground">
+            <Lock className="h-4 w-4 shrink-0" aria-hidden />
+            <span>{t("exam.paywall.trust")}</span>
+          </p>
+        </div>
       </DialogContent>
     </Dialog>
   );

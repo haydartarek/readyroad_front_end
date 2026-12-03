@@ -9,6 +9,8 @@ export const ALL_PAYMENT_PLANS = ["RIJVIA_3_DAYS", ...PAYMENT_PLANS] as const;
 export type PaymentPlan = (typeof ALL_PAYMENT_PLANS)[number];
 export type PurchasablePaymentPlan = (typeof PAYMENT_PLANS)[number];
 export interface PurchaseStatus {
+  paidAmountMinor?: number | null;
+  paidCurrency?: string | null;
   purchaseId: string;
   status: "PENDING" | "PAID" | "FAILED" | "REFUNDED";
   plan: PaymentPlan;

@@ -10,14 +10,16 @@ const entryPages: EntryPage[] = [
   },
   {
     path: "/nl/practice",
-    title: "Theorie rijbewijs B oefenen per onderwerp | Rijvia",
-    heading: "Theorie rijbewijs B oefenen per onderwerp",
+    title: "Theorie rijbewijs B oefenen met verkeersborden | Rijvia",
+    heading: "Theorie rijbewijs B oefenen met verkeersborden",
+    primaryHeading: "Verkeersborden oefenen voor rijbewijs B",
     headingLevel: 2,
   },
   {
     path: "/fr/practice",
-    title: "Exercices théorie permis B Belgique par thème | Rijvia",
-    heading: "Exercices théorie permis B Belgique par thème",
+    title: "Exercices permis théorique B : panneaux de signalisation | Rijvia",
+    heading: "Exercices permis théorique B : panneaux de signalisation",
+    primaryHeading: "Exercices de panneaux pour le permis théorique B",
     headingLevel: 2,
   },
   {
@@ -53,13 +55,13 @@ const entryPages: EntryPage[] = [
   },
   {
     path: "/nl/exam",
-    title: "Proefexamen Rijbewijs B België | Rijvia",
-    heading: "Proefexamen Rijbewijs B België",
+    title: "Proefexamen rijbewijs B in België | Rijvia",
+    heading: "Proefexamen rijbewijs B in België",
   },
   {
     path: "/fr/exam",
-    title: "Examen Blanc Permis B Belgique | Rijvia",
-    heading: "Examen Blanc Permis B Belgique",
+    title: "Examen blanc permis B en Belgique | Rijvia",
+    heading: "Examen blanc permis B en Belgique",
   },
   {
     path: "/ar/exam",
@@ -90,6 +92,7 @@ type EntryPage = {
   path: string;
   title: string;
   heading: string;
+  primaryHeading?: string;
   headingLevel?: 1 | 2;
 };
 
@@ -112,6 +115,11 @@ test.describe("Public learning entry pages", () => {
           name: entryPage.heading,
         }),
       ).toBeVisible();
+      if (entryPage.primaryHeading) {
+        await expect(
+          page.getByRole("heading", { level: 1, name: entryPage.primaryHeading }),
+        ).toBeVisible();
+      }
       await expect(page.locator('meta[name="robots"]')).not.toHaveAttribute(
         "content",
         /noindex/i,

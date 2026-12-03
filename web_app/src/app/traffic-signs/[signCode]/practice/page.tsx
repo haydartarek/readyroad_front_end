@@ -621,9 +621,6 @@ export default function TrafficSignPracticePage() {
                     <p className="mt-2 text-sm font-semibold leading-6 text-foreground">
                       {t("sign_quiz.practice.session_complete")}
                     </p>
-                    <p className="mt-1 text-xs leading-5 text-muted-foreground">
-                      {t("sign_quiz.practice.result_description")}
-                    </p>
                   </div>
                 </div>
               </div>
@@ -746,7 +743,6 @@ export default function TrafficSignPracticePage() {
             <div id="answer-review" ref={reviewRef} tabIndex={-1}>
               <PageSectionSurface
                 title={t("sign_quiz.exam.review_answers")}
-                description={t("sign_quiz.practice.result_description")}
                 contentClassName="space-y-3"
               >
                 <div className="space-y-3">

@@ -19,6 +19,7 @@ import {
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { SIGN_CATEGORY_LABELS } from "@/lib/admin-sign-labels";
 import {
   type AdminExamSummary,
   type AdminLearningPage,
@@ -133,6 +134,9 @@ export default function AdminAnalyticsPage() {
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [quizStats, setQuizStats] = useState<QuizStats | null>(null);
   const [categoryStats, setCategoryStats] = useState<CategoryStat[]>([]);
+  const [theoryCategoryNames, setTheoryCategoryNames] = useState<
+    Record<string, Record<string, string>>
+  >({});
   const [recentExams, setRecentExams] = useState<AdminLearningPage<AdminExamSummary> | null>(null);
   const [students, setStudents] = useState<AdminLearningPage<StudentLearningSummary> | null>(null);
   const [examPage, setExamPage] = useState(0);
@@ -142,13 +146,26 @@ export default function AdminAnalyticsPage() {
     setLoading(true);
     setError(null);
     try {
-      const [dashRes, quizRes, catRes, examRes, studentRes] = await Promise.allSettled([
+      const [dashRes, quizRes, catRes, examRes, studentRes, namesRes] = await Promise.allSettled([
         apiClient.get<DashboardStats>("/admin/dashboard"),
         apiClient.get<QuizStats>("/admin/analytics/quiz-stats"),
         apiClient.get<CategoryStat[]>("/admin/analytics/category-stats"),
         apiClient.get<AdminLearningPage<AdminExamSummary>>("/admin/learning/exams", { page: examPage, size: 20 }),
         apiClient.get<AdminLearningPage<StudentLearningSummary>>("/admin/learning/users", { page: 0, size: 10 }),
+        apiClient.get<
+          { code: string; nameEn?: string; nameAr?: string; nameNl?: string; nameFr?: string }[]
+        >("/admin/quiz/categories"),
       ]);
+      if (namesRes.status === "fulfilled" && Array.isArray(namesRes.value.data)) {
+        setTheoryCategoryNames(
+          Object.fromEntries(
+            namesRes.value.data.map((c) => [
+              c.code,
+              { en: c.nameEn ?? "", ar: c.nameAr ?? "", nl: c.nameNl ?? "", fr: c.nameFr ?? "" },
+            ]),
+          ),
+        );
+      }
       if (dashRes.status === "fulfilled") setStats(dashRes.value.data);
       if (quizRes.status === "fulfilled") setQuizStats(quizRes.value.data);
       if (catRes.status === "fulfilled") {
@@ -355,7 +372,10 @@ export default function AdminAnalyticsPage() {
                   >
                     <div className="flex-1 min-w-0">
                       <span className="text-sm font-semibold text-foreground truncate block">
-                        {cat.categoryName || t("common.not_available")}
+                        {SIGN_CATEGORY_LABELS[cat.categoryCode]?.[language] ||
+                          theoryCategoryNames[cat.categoryCode]?.[language] ||
+                          cat.categoryName ||
+                          t("common.not_available")}
                       </span>
                       <span className="text-xs text-muted-foreground">
                         {cat.totalCorrect}/{cat.totalAttempted}{" "}

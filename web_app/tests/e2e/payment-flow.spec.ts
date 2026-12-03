@@ -32,13 +32,21 @@ for (const width of [390, 1366]) {
       await expect.poll(() => new URL(page.url()).hash).toBe("#pricing");
       await expect(page.locator("#pricing").getByRole("button")).toHaveCount(3);
       await expect(page.locator("#pricing").getByRole("button").first()).toBeEnabled();
-      const firstPrice = page.locator("#pricing").getByText("€6.99", { exact: true });
-      const middlePrice = page.locator("#pricing").getByText("€10.99", { exact: true });
-      const lastPrice = page.locator("#pricing").getByText("€14.99", { exact: true });
+      const prices = {
+        ar: ["€3.99", "€6.99", "€11.99"],
+        nl: ["€3,99", "€6,99", "€11,99"],
+        fr: ["3,99\u00a0€", "6,99\u00a0€", "11,99\u00a0€"],
+        en: ["€3.99", "€6.99", "€11.99"],
+      } as const;
+      const [firstLabel, middleLabel, lastLabel] = prices[locale];
+      const firstPrice = page.locator("#pricing").getByText(firstLabel, { exact: true });
+      const middlePrice = page.locator("#pricing").getByText(middleLabel, { exact: true });
+      const lastPrice = page.locator("#pricing").getByText(lastLabel, { exact: true });
       const lastButton = page.locator("#pricing").getByRole("button").last();
       const badgeLabels = { ar: ["مراجعة سريعة", "نوصي بها", "أفضل قيمة"], nl: ["Snelle herhaling", "Aanbevolen", "Beste waarde"], fr: ["Révision rapide", "Recommandé", "Meilleure valeur"], en: ["Quick review", "Recommended", "Best value"] } as const;
       for (const label of badgeLabels[locale]) { await expect(page.locator("#rijvia-pricing-cards").getByText(label, { exact: true })).toHaveCount(1); }
-      await expect(page.locator("#pricing").getByText("€2.99", { exact: true })).toHaveCount(0);
+      const threeDayPrice = locale === "nl" ? "€2,99" : locale === "fr" ? "2,99\u00a0€" : "€2.99";
+      await expect(page.locator("#pricing").getByText(threeDayPrice, { exact: true })).toHaveCount(0);
       if (width >= 1280) {
         await expect(firstPrice).toBeInViewport();
         await expect(middlePrice).toBeInViewport();

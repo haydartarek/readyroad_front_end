@@ -2,7 +2,6 @@ import {
   fireEvent,
   render,
   screen,
-  within,
   waitFor,
 } from "@testing-library/react";
 
@@ -136,67 +135,31 @@ test("weekly plan remains selected by default while two-week is recommended", ()
       onOpenChange={jest.fn()}
     />,
   );
-  const recommendedBadges =
-    screen.getAllByText("Recommended");
-
-  expect(recommendedBadges).toHaveLength(2);
 
   expect(screen.queryByTestId("exam-paywall-RIJVIA_3_DAYS")).not.toBeInTheDocument();
   expect(screen.getByTestId("exam-paywall-RIJVIA_1_WEEK")).toHaveTextContent("Quick review");
   expect(screen.getByTestId("exam-paywall-RIJVIA_2_WEEKS")).toHaveTextContent("Recommended");
   expect(screen.getByTestId("exam-paywall-RIJVIA_4_WEEKS")).toHaveTextContent("Best value");
+
+  // Each plan shows its label exactly once, with no duplicated mobile/desktop badge.
+  expect(screen.getAllByText("Recommended")).toHaveLength(1);
+  expect(screen.getAllByText("Best value")).toHaveLength(1);
+  expect(screen.getAllByText("Quick review")).toHaveLength(1);
+
+  expect(screen.getByTestId("exam-paywall-RIJVIA_2_WEEKS")).toHaveTextContent(`${EURO}6.99`);
+  expect(screen.getByTestId("exam-paywall-RIJVIA_1_WEEK")).toHaveTextContent(`${EURO}3.99`);
+  expect(screen.getByTestId("exam-paywall-RIJVIA_4_WEEKS")).toHaveTextContent(`${EURO}11.99`);
+
+  expect(
+    screen.getByText("A good amount of time for regular practice and review"),
+  ).toBeInTheDocument();
+
+  expect(screen.getByTestId("exam-paywall-RIJVIA_1_WEEK")).toHaveAttribute("aria-pressed", "true");
+  expect(screen.getByTestId("exam-paywall-RIJVIA_2_WEEKS")).toHaveAttribute("aria-pressed", "false");
   expect(screen.getByTestId("exam-paywall-RIJVIA_4_WEEKS")).toHaveAttribute("aria-pressed", "false");
-
-  expect(
-    recommendedBadges.some(
-      (badge) =>
-        badge.classList.contains("md:hidden"),
-    ),
-  ).toBe(true);
-
-  expect(
-    recommendedBadges.some(
-      (badge) =>
-        badge.classList.contains("hidden") &&
-        badge.classList.contains("md:inline-flex"),
-    ),
-  ).toBe(true);
-
-  expect(
-    screen.getByTestId(
-      "exam-paywall-RIJVIA_2_WEEKS",
-    ),
-  ).toHaveTextContent(`${EURO}10.99`);
-
-  expect(
-    screen.getByTestId(
-      "exam-paywall-RIJVIA_1_WEEK",
-    ),
-  ).toHaveTextContent(`${EURO}6.99`);
-
-  expect(
-    screen.getByTestId(
-      "exam-paywall-RIJVIA_4_WEEKS",
-    ),
-  ).toHaveTextContent(`${EURO}14.99`);
-
-  expect(
-    screen.getByText(
-      "A good amount of time for regular practice and review",
-    ),
-  ).toBeVisible();
-
-  expect(
-    screen.getByTestId(
-      "exam-paywall-RIJVIA_1_WEEK",
-    ),
-  ).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
 });
 
-test("mobile paywall keeps the plans compact while preserving desktop cards", () => {
+test("only the selected plan is emphasised and the call to action uses the brand primary colour", () => {
   render(
     <FreeExamPaywall
       open
@@ -207,39 +170,22 @@ test("mobile paywall keeps the plans compact while preserving desktop cards", ()
     />,
   );
 
-  expect(
-    screen.getByTestId("dialog-content"),
-  ).toHaveClass(
-    "max-h-[calc(100dvh-0.75rem)]",
-    "gap-2",
-    "p-3",
-  );
+  const selected = screen.getByTestId("exam-paywall-RIJVIA_1_WEEK");
+  const other = screen.getByTestId("exam-paywall-RIJVIA_4_WEEKS");
 
-  expect(
-    screen.getByTestId(
-      "exam-paywall-RIJVIA_1_WEEK",
-    ),
-  ).toHaveClass(
-    "grid",
-    "min-h-0",
-    "grid-cols-[1fr_auto]",
-    "py-2",
-    "md:flex",
-    "md:min-h-[132px]",
-    "md:py-4",
-  );
+  expect(selected).toHaveClass("border-primary", "bg-primary/5");
+  expect(other).toHaveClass("border-border", "bg-card");
+  expect(other).not.toHaveClass("bg-secondary");
 
-  expect(
-    screen.getByText(
-      "A good amount of time for regular practice and review",
-    ),
-  ).toHaveClass(
-    "hidden",
-    "md:block",
-  );
+  const cta = screen.getByRole("button", {
+    name: `Continue from question 11 now ${EURO}3.99`,
+  });
+
+  expect(cta.className).not.toMatch(/emerald|green/);
+  expect(screen.getByTestId("dialog-content").className).not.toMatch(/emerald|green/);
 });
 
-test("mobile recommended badge stays inline with the weekly price", () => {
+test("the paywall uses the 8-point spacing scale and readable text sizes", () => {
   render(
     <FreeExamPaywall
       open
@@ -250,40 +196,16 @@ test("mobile recommended badge stays inline with the weekly price", () => {
     />,
   );
 
-  const weeklyCard =
-    screen.getByTestId("exam-paywall-RIJVIA_1_WEEK");
-
-  const weeklyPrice =
-    within(weeklyCard).getByText("€6.99");
-  const priceRow = weeklyPrice.parentElement;
-
-  expect(priceRow).toHaveClass(
-    "flex",
-    "items-center",
-    "gap-1.5",
-    "md:contents",
+  expect(screen.getByTestId("dialog-content")).toHaveClass(
+    "max-h-[calc(100dvh-1rem)]",
+    "gap-6",
+    "p-4",
+    "sm:p-6",
   );
 
-  const recommendedBadges =
-    screen.getAllByText("Recommended");
-
-  expect(recommendedBadges).toHaveLength(2);
-
-  expect(
-    recommendedBadges.some((badge) =>
-      badge.classList.contains("md:hidden"),
-    ),
-  ).toBe(true);
-
-  expect(
-    recommendedBadges.some(
-      (badge) =>
-        badge.classList.contains("hidden") &&
-        badge.classList.contains("md:inline-flex"),
-    ),
-  ).toBe(true);
-
-  expect(weeklyPrice).toBeVisible();
+  expect(screen.getByTestId("dialog-content").innerHTML).not.toMatch(
+    /text-\[1[01]px\]|text-\[9px\]/,
+  );
 });
 test("Arabic paywall uses RTL and right-aligned content", () => {
   mockLanguage = "ar";
@@ -379,7 +301,7 @@ test("Continue starts weekly checkout and preserves the exact exam resume", asyn
   fireEvent.click(
     screen.getByRole("button", {
       name:
-        `Continue from question 11 now ${EURO}6.99`,
+        `Continue from question 11 now ${EURO}3.99`,
     }),
   );
 
@@ -450,7 +372,7 @@ test("the learner can change the selected plan", () => {
   expect(
     screen.getByRole("button", {
       name:
-        `Continue from question 11 now ${EURO}10.99`,
+        `Continue from question 11 now ${EURO}6.99`,
     }),
   ).toBeVisible();
 });
@@ -459,7 +381,7 @@ test("category checkout uses the same plans and resumes the category instead of 
   render(<FreeExamPaywall open categoryCode="TH01" totalQuestions={67} completedQuestions={0}
     onOpenChange={jest.fn()} />);
   expect(screen.queryByText(translateMessage("en", "exam.paywall.answers_saved"))).not.toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: `Unlock category exam ${EURO}6.99` }));
+  fireEvent.click(screen.getByRole("button", { name: `Unlock category exam ${EURO}3.99` }));
   await waitFor(() => expect(rememberCategoryCheckoutResume).toHaveBeenCalledWith("TH01", PURCHASE_ID));
   expect(rememberExamCheckoutResume).not.toHaveBeenCalled();
   expect(navigateToCheckout).toHaveBeenCalledWith(CHECKOUT_URL);

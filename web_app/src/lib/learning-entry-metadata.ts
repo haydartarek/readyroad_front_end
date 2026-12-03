@@ -85,12 +85,11 @@ const KEYWORD_COPY: Record<
   nl: {
     practice: {
       keywords: [
-        "theorie rijbewijs B oefenen",
-        "theorievragen oefenen",
-        "oefenvragen rijbewijs B",
-        "Belgische rijtheorie oefenen",
-        "theorie oefenen per onderwerp",
-        "Belgische verkeersregels oefenen",
+        "theorie rijbewijs B oefenen met verkeersborden",
+        "Belgische verkeersborden oefenen",
+        "verkeersborden oefenen België",
+        "oefenvragen verkeersborden",
+        "verkeersborden theorie oefenen",
       ],
     },
     signExam: {
@@ -117,12 +116,11 @@ const KEYWORD_COPY: Record<
   fr: {
     practice: {
       keywords: [
-        "exercices théorie permis B Belgique",
-        "questions d'exercice permis B",
-        "entraînement théorie permis B",
+        "exercices permis théorique B",
+        "exercices panneaux de signalisation Belgique",
+        "questions permis théorique Belgique",
         "exercices code de la route Belgique",
-        "exercices permis B Belgique",
-        "questions permis B Belgique",
+        "panneaux de signalisation permis B",
       ],
     },
     signExam: {

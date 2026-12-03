@@ -341,7 +341,7 @@ export default function ExamPage() {
           <PageHeroSurface>
             <div className="mx-auto max-w-2xl space-y-5 text-center">
               <div className="space-y-2">
-                <PageHeroTitle>{t("sign_quiz.error_load")}</PageHeroTitle>
+                <PageHeroTitle>{t("common.error_title")}</PageHeroTitle>
                 <PageHeroDescription>
                   {error || t("sign_quiz.error_load")}
                 </PageHeroDescription>

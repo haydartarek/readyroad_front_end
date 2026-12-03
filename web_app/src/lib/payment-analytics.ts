@@ -1,16 +1,10 @@
 import type { PaymentPlan } from "@/services/paymentService";
+import { PLAN_PRICE_EUR } from "@/lib/payment-prices";
 import {
   GOOGLE_ANALYTICS_ID,
   isGoogleAnalyticsExcludedPathname,
 } from "@/lib/google-analytics";
 
-// Mirror the locally displayed, one-time prices; verify against Backend before release.
-const PRICE_EUR: Record<PaymentPlan, number> = {
-  RIJVIA_3_DAYS: 2.99,
-  RIJVIA_1_WEEK: 6.99,
-  RIJVIA_2_WEEKS: 10.99,
-  RIJVIA_4_WEEKS: 14.99,
-};
 
 type PaymentAnalyticsWindow = Window & {
   gtag?: (...args: unknown[]) => void;
@@ -44,7 +38,7 @@ function item(plan: PaymentPlan) {
   return {
     item_id: plan,
     item_name: plan,
-    price: PRICE_EUR[plan],
+    price: PLAN_PRICE_EUR[plan],
     quantity: 1,
   };
 }
@@ -73,7 +67,7 @@ export function trackCheckoutAuthRequired(plan: PaymentPlan): void {
 export function trackCheckoutStarted(plan: PaymentPlan): void {
   sendEvent("begin_checkout", {
     currency: "EUR",
-    value: PRICE_EUR[plan],
+    value: PLAN_PRICE_EUR[plan],
     items: [item(plan)],
   });
 }
@@ -96,7 +90,9 @@ export function trackCheckoutCanceled(): boolean {
 
 const purchaseEmittedThisPage = new Set<string>();
 
-export function trackConfirmedPurchase(purchaseId: string, plan: PaymentPlan): boolean {
+export function trackConfirmedPurchase(purchaseId: string, plan: PaymentPlan, paidAmountMinor?: number | null, paidCurrency?: string | null): boolean {
+  if (typeof paidAmountMinor !== "number" || !Number.isSafeInteger(paidAmountMinor) || paidAmountMinor < 0 || paidCurrency?.toUpperCase() !== "EUR") return false;
+  const value = paidAmountMinor / 100;
   // Purchase ID is returned by the authenticated Backend; never use session_id.
   if (!analyticsIsEnabled() || purchaseEmittedThisPage.has(purchaseId)) return false;
   const storageKey = `rijvia.ga4.purchase.${purchaseId}`;
@@ -109,8 +105,8 @@ export function trackConfirmedPurchase(purchaseId: string, plan: PaymentPlan): b
   const tracked = sendEvent("purchase", {
     transaction_id: purchaseId,
     currency: "EUR",
-    value: PRICE_EUR[plan],
-    items: [item(plan)],
+    value,
+    items: [{ ...item(plan), price: value }],
   });
   if (!tracked) return false;
   purchaseEmittedThisPage.add(purchaseId);

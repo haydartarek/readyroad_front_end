@@ -12,6 +12,7 @@ import { useLanguage } from "@/contexts/language-context";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import { convertToPublicImageUrl, FALLBACK_IMAGE } from "@/lib/image-utils";
 import { NATIVE_SELECT_COMPACT_CLASS } from "@/lib/native-select-styles";
+import { SIGN_CATEGORY_LABELS as CATEGORY_LABELS } from "@/lib/admin-sign-labels";
 import { ServiceUnavailableBanner } from "@/components/ui/service-unavailable-banner";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -22,6 +23,7 @@ import {
   ChevronUp,
   AlertTriangle,
   TrafficCone,
+  ListChecks,
   ChevronsLeft,
   ChevronLeft,
   ChevronRight,
@@ -75,69 +77,6 @@ interface SignQuestionSummary {
 // ─── Constants ─────────────────────────────────────────
 
 const PAGE_SIZE_OPTIONS = [10, 20, 50];
-
-const CATEGORY_LABELS: Record<string, Record<string, string>> = {
-  A: {
-    en: "Danger Signs",
-    ar: "علامات الخطر",
-    nl: "Gevaarsborden",
-    fr: "Panneaux de danger",
-  },
-  B: {
-    en: "Priority Signs",
-    ar: "علامات الأولوية",
-    nl: "Voorrangsborden",
-    fr: "Panneaux de priorité",
-  },
-  C: {
-    en: "Prohibition Signs",
-    ar: "علامات المنع",
-    nl: "Verbodsborden",
-    fr: "Panneaux d'interdiction",
-  },
-  D: {
-    en: "Mandatory Signs",
-    ar: "علامات الإلزام",
-    nl: "Gebodsborden",
-    fr: "Panneaux d'obligation",
-  },
-  E: {
-    en: "Parking Signs",
-    ar: "الوقوف والركن",
-    nl: "Parkeren / Stilstaan",
-    fr: "Stationnement",
-  },
-  F: {
-    en: "Information Signs",
-    ar: "إرشادات",
-    nl: "Aanwijzingsborden",
-    fr: "Panneaux d'indication",
-  },
-  G: {
-    en: "Supplementary Panels",
-    ar: "لوحات إضافية",
-    nl: "Onderborden",
-    fr: "Panneaux additionnels",
-  },
-  M: {
-    en: "Cycle / Moped Panels",
-    ar: "لوحات الدراجات والدراجات البخارية",
-    nl: "Fiets / Bromfiets onderborden",
-    fr: "Panneaux vélos / cyclomoteurs",
-  },
-  T: {
-    en: "Delineation Signs",
-    ar: "علامات الإرشاد الطرقي",
-    nl: "Afbakeningsborden",
-    fr: "Panneaux de balisage",
-  },
-  Z: {
-    en: "Zone Signs",
-    ar: "علامات المناطق",
-    nl: "Zoneborden",
-    fr: "Panneaux de zone",
-  },
-};
 
 const CATEGORY_BADGE_CLASSES: Record<string, string> = {
   A: "bg-red-500/10 text-red-600 border-red-200",
@@ -452,6 +391,14 @@ export default function AdminSignsPage() {
             tone: "primary",
           },
         ]}
+        actions={
+          <Button asChild className="gap-2 shadow-md shadow-primary/20">
+            <Link href="/admin/signs/questions">
+              <ListChecks className="h-4 w-4" />
+              {t("admin.signs.questions_view_all")}
+            </Link>
+          </Button>
+        }
       />
 
       {/* Filters */}

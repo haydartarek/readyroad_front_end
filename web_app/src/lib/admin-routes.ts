@@ -103,6 +103,11 @@ export const ADMIN_ROUTES: AdminRoute[] = [
         path: "/admin/signs",
         labelKey: "admin.sidebar.signs_all",
       },
+      {
+        key: "signs_questions",
+        path: "/admin/signs/questions",
+        labelKey: "admin.signs.questions_page_title",
+      },
     ],
   },
   {
@@ -203,6 +208,7 @@ const SEGMENT_LABEL_KEYS: Record<string, string> = {
   admin: "admin.sidebar.panel_title",
   dashboard: "admin.sidebar.dashboard",
   signs: "admin.sidebar.signs",
+  questions: "admin.signs.questions_page_title",
   quizzes: "admin.sidebar.quizzes",
   lessons: "admin.sidebar.lessons",
   categories: "admin.quizzes.health.category_management_title",

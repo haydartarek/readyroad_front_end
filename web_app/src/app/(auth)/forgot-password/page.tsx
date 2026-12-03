@@ -23,7 +23,7 @@ import { AuthShowcasePanel } from "@/components/auth/auth-showcase-panel";
 import { cn } from "@/lib/utils";
 
 export default function ForgotPasswordPage() {
-  const { t, isRTL } = useLanguage();
+  const { t, isRTL, language } = useLanguage();
   const [email, setEmail] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -48,7 +48,8 @@ export default function ForgotPasswordPage() {
 
     setIsLoading(true);
     try {
-      await apiClient.post("/auth/forgot-password", { email });
+      // The language lets the backend send the reset email in the same language.
+      await apiClient.post("/auth/forgot-password", { email, language });
       setSubmitted(true);
     } catch (err: unknown) {
       const status = (err as { response?: { status?: number } })?.response
@@ -85,11 +86,7 @@ export default function ForgotPasswordPage() {
           ? t("auth.forgot_password_success_title")
           : t("auth.forgot_password_title")
       }
-      subtitle={
-        submitted
-          ? t("auth.forgot_password_success_desc")
-          : t("auth.forgot_password_desc")
-      }
+      subtitle={submitted ? undefined : t("auth.forgot_password_desc")}
       maxWidthClassName="max-w-md"
       footer={
         <p className="text-center text-xs text-muted-foreground/80">
@@ -109,7 +106,7 @@ export default function ForgotPasswordPage() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-green-200/60 bg-green-50/60 px-4 py-3 text-left text-sm text-muted-foreground">
+          <div className="rounded-2xl border border-green-200/60 bg-green-50/60 px-4 py-3 text-center text-sm leading-6 text-muted-foreground">
             {t("auth.forgot_password_success_desc")}
           </div>
 
@@ -138,7 +135,7 @@ export default function ForgotPasswordPage() {
             <Alert
               id="forgot-password-error"
               variant="destructive"
-              className="rounded-2xl border-destructive/20 bg-destructive/5 text-sm"
+              className="grid-cols-1 rounded-2xl border-destructive/20 bg-destructive/5 text-sm"
             >
               {error}
             </Alert>

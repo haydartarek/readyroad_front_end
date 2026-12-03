@@ -21,12 +21,14 @@ type RecommendedBadgeVariant =
   | "compact"
   | "inline";
 
-function PlanGlyph({
+export function PlanGlyph({
   plan,
+  className = "h-4 w-4",
 }: {
   plan: PaymentPlan;
+  className?: string;
 }) {
-  const iconClass = "h-4 w-4";
+  const iconClass = className;
 
   switch (plan) {
     case "RIJVIA_3_DAYS":

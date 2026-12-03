@@ -337,9 +337,6 @@ export function ErrorPatternsContent({
             </div>
             <div className="space-y-0.5">
               <PageHeroTitle>{t("error_patterns.title")}</PageHeroTitle>
-              <PageHeroDescription>
-                {t("error_patterns.empty_desc")}
-              </PageHeroDescription>
             </div>
           </div>
         </div>

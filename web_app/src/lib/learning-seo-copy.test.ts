@@ -4,6 +4,7 @@ import {
   getLocalizedLessonSeo,
   getLocalizedTrafficSignSeo,
   getTrafficSignsSeoCopy,
+  shortenSignNameForTitle,
 } from "@/lib/learning-seo-copy";
 import type { LessonDetail, TrafficSign } from "@/lib/types";
 import { translateMessage } from "@/lib/messages";
@@ -68,6 +69,32 @@ describe("learning SEO copy", () => {
     },
   );
 
+  it("keeps short sign names unchanged and shortens long ones on a word boundary", () => {
+    expect(shortenSignNameForTitle("Cédez le passage")).toBe("Cédez le passage");
+
+    const longName =
+      "Interdiction de dépasser par la gauche un attelage ou un véhicule à plus de deux roues, jusqu'au prochain carrefour";
+    const short = shortenSignNameForTitle(longName);
+
+    expect(short.length).toBeLessThanOrEqual(59);
+    expect(short.endsWith("…")).toBe(true);
+    expect(longName.startsWith(short.slice(0, -1))).toBe(true);
+    expect(shortenSignNameForTitle(longName, 30).length).toBeLessThanOrEqual(31);
+  });
+
+  it("uses a shortened sign name in the title but keeps the full name", () => {
+    const longName =
+      "Interdiction de dépasser par la gauche un attelage ou un véhicule à plus de deux roues, jusqu'au prochain carrefour";
+    const copy = getLocalizedTrafficSignSeo(
+      { ...sign, nameFr: longName } as TrafficSign,
+      "fr",
+    );
+
+    expect(copy.name).toBe(longName);
+    expect(copy.title.length).toBeLessThan(longName.length);
+    expect(copy.title).toMatch(/…\s\|\s.+\s\|\sRijvia$/);
+  });
+
   it("uses canonical localized sign fields without changing their meaning", () => {
     const copy = getLocalizedTrafficSignSeo(sign, "fr");
 
@@ -111,7 +138,7 @@ describe("learning SEO copy", () => {
       "Priority at the next junction - left oblique side-road variant",
     );
     expect(variantCopy.title).toBe(
-      "Priority at the next junction - left oblique side-road variant | Priority Signs | Rijvia",
+      "Priority at the next junction - left oblique side-road… | Priority Signs | Rijvia",
     );
   });
 

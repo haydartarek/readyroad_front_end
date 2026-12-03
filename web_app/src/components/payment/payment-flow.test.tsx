@@ -28,7 +28,7 @@ jest.mock("@/contexts/language-context", () => ({ useLanguage: () => ({
 jest.mock("@/components/localized-link", () => ({ __esModule: true, default: (props: AnchorHTMLAttributes<HTMLAnchorElement>) => <a {...props} /> }));
 
 const pending = { purchaseId: id, status: "PENDING" as const, plan: "RIJVIA_3_DAYS" as const, expiresAt: null };
-const paid = { ...pending, status: "PAID" as const, expiresAt: "2026-10-01T14:00:00+02:00" };
+const paid = { ...pending, status: "PAID" as const, paidAmountMinor: 299, paidCurrency: "EUR", expiresAt: "2026-10-01T14:00:00+02:00" };
 
 beforeEach(() => {
   jest.useFakeTimers(); jest.clearAllMocks(); mockReplace.mockReset(); sessionStorage.clear();

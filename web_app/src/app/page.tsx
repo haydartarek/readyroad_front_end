@@ -40,6 +40,8 @@ export async function generateMetadata(): Promise<Metadata> {
   const visibleTitle =
     `${visibleHeadline} ${visibleHighlight}`.trim();
 
+  const seoTitle = homeMetadata.title ?? visibleTitle;
+
   const visibleDescription =
     translateMessage(
       locale,
@@ -50,12 +52,12 @@ export async function generateMetadata(): Promise<Metadata> {
   const canonical = buildLocalizedUrl("/", locale, APP_URL);
 
   return {
-    title: { absolute: toBrandedMetadataTitle(visibleTitle) },
+    title: { absolute: toBrandedMetadataTitle(seoTitle) },
     description: visibleDescription,
     keywords: homeMetadata.keywords,
     alternates: getLocalizedAlternates("/", locale, APP_URL),
     openGraph: {
-      title: toBrandedMetadataTitle(visibleTitle),
+      title: toBrandedMetadataTitle(seoTitle),
       description: visibleDescription,
       url: canonical,
       siteName: "Rijvia",
@@ -66,7 +68,7 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     twitter: {
       card: "summary_large_image",
-      title: toBrandedMetadataTitle(visibleTitle),
+      title: toBrandedMetadataTitle(seoTitle),
       description: visibleDescription,
       images: [ogImage.url],
     },

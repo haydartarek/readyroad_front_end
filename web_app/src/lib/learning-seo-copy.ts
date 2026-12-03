@@ -207,6 +207,24 @@ export function getLessonsSeoCopy(locale: SiteLocale): LearningIndexSeoCopy {
   };
 }
 
+const MAX_SIGN_TITLE_NAME_LENGTH = 58;
+
+// Official sign names can run past 200 characters. Keep the <title> short enough
+// to display; headings and descriptions keep the full name.
+export function shortenSignNameForTitle(
+  name: string,
+  maxLength = MAX_SIGN_TITLE_NAME_LENGTH,
+): string {
+  if (name.length <= maxLength) return name;
+  const cut = name.slice(0, maxLength);
+  const lastSpace = cut.lastIndexOf(" ");
+  const trimmed = (lastSpace > 0 ? cut.slice(0, lastSpace) : cut).replace(
+    /[,;:\s]+$/,
+    "",
+  );
+  return `${trimmed}…`;
+}
+
 export function getLocalizedTrafficSignSeo(
   sign: TrafficSign,
   locale: SiteLocale,
@@ -251,7 +269,7 @@ export function getLocalizedTrafficSignSeo(
     name,
     categoryTitle,
     description,
-    title: `${name} | ${categoryTitle} | Rijvia`,
+    title: `${shortenSignNameForTitle(name)} | ${categoryTitle} | Rijvia`,
     fallbackDescription: `${resource.contextLabel}: ${name}.`,
     imageAlt: name,
     ...resource,

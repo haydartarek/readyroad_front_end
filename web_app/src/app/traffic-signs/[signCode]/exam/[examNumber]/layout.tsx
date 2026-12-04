@@ -220,7 +220,7 @@ export default async function SignExamLayout({
       <section
         dir={data.locale === "ar" ? "rtl" : "ltr"}
         aria-labelledby="sign-exam-seo-heading"
-        className="container mx-auto max-w-6xl px-4 pt-5"
+        className="container mx-auto max-w-6xl px-4 pt-5 [body:has([data-testid=exam-main-card])_&]:hidden"
       >
         <div className="rounded-[1.5rem] border border-border/60 bg-card/85 p-4 shadow-sm sm:p-5">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">

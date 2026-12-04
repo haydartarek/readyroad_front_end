@@ -91,6 +91,7 @@ async function prepareCompletedPractice(page: Page) {
         status: "COMPLETED",
         totalQuestions: 1,
         correctAnswers: 1,
+        wrongAnswers: 0,
         scorePercentage: 100,
         passed: true,
         questionResults: [
@@ -210,18 +211,19 @@ for (const { path, answer } of [
   test(`review answers reveals and focuses the existing section without navigation (${path})`, async ({ page }) => {
     await prepareCompletedPractice(page);
     await page.goto(path, { waitUntil: "domcontentloaded" });
-    const review = page.locator("#answer-review");
+    const review = page.locator("#exam-answer-review-content");
     await expect(review).toHaveCount(0);
 
     const urlBefore = page.url();
-    await page.getByTestId("show-answer-review").click();
+    await page.getByTestId("show-exam-answer-review").click();
 
     await expect(review).toBeVisible();
-    await expect.poll(() => page.evaluate(() => document.activeElement?.id)).toBe(
-      "answer-review",
+    await expect.poll(() => page.evaluate(() => document.activeElement?.getAttribute("data-testid"))).toBe(
+      "result-review-first-question",
     );
     expect(page.url()).toBe(urlBefore);
     await expect(review.getByText(answer, { exact: true }).first()).toBeVisible();
+    await expect(page.getByTestId("result-review-first-question").locator("button[aria-expanded]")).toHaveCount(0);
   });
 }
 
@@ -248,7 +250,7 @@ for (const { path, explanation } of [
     await page.goto(path, { waitUntil: "domcontentloaded" });
     await expect(page.getByTestId("exam-timer-slot")).toHaveCount(0);
     await page.getByTestId("exam-option-card").nth(1).click();
-    await page.getByTestId("submit-practice-answer").click();
+    await page.getByTestId("exam-next").click();
 
     const feedback = page.locator(
       '[data-testid="result-answer-block"][data-answer-tone="incorrect"]',
@@ -296,6 +298,9 @@ for (const path of [
       await expect(page.getByTestId("exam-question-title")).toBeVisible();
       await expect(page.getByTestId("exam-status-card")).toBeVisible();
       await expect(page.getByTestId("exam-actions")).toBeVisible();
+      await expect(page.getByTestId("exam-actions").getByRole("button")).toHaveCount(1);
+      await expect(page.getByTestId("exam-main-card").getByTestId("exam-next")).toBeVisible();
+      await expect(page.getByTestId("exam-main-card").getByTestId("exam-actions")).toHaveCount(0);
 
       const measurements = await page.evaluate(() => {
         const image = document.querySelector<HTMLElement>(

@@ -298,7 +298,7 @@ export function PricingSection({ resumeCheckout = false }: { resumeCheckout?: bo
           </p>
         )}
 
-        <div id="rijvia-pricing-cards" className="mx-auto grid max-w-6xl grid-cols-1 items-stretch gap-3 md:grid-cols-2 md:gap-4 xl:grid-cols-3 xl:gap-5">
+        <div id="rijvia-pricing-cards" className="mx-auto grid max-w-6xl grid-cols-1 items-stretch gap-x-3 gap-y-6 md:grid-cols-2 md:gap-x-4 md:gap-y-7 xl:grid-cols-3 xl:gap-5">
           {PAYMENT_PLANS.map((plan) => {
             const featured = plan === RECOMMENDED_PAYMENT_PLAN;
 

@@ -251,6 +251,10 @@ export interface ExamQuestionResult {
   answered: boolean;
   isCorrect?: boolean;
   selectedChoiceId?: number;
+  selectedTextNl?: string | null;
+  selectedTextEn?: string | null;
+  selectedTextFr?: string | null;
+  selectedTextAr?: string | null;
   correctChoiceId?: number;
   correctTextNl?: string;
   correctTextEn?: string;

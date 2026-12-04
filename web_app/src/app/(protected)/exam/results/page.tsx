@@ -6,6 +6,7 @@ import Link from "@/components/localized-link";
 import { ExamQuestionImageFrame } from "@/components/exam/exam-question-image-frame";
 import { SignImage } from "@/components/traffic-signs/sign-image";
 import { ResultAnswerBlock } from "@/components/results/result-review";
+import { SignExamResultView } from "@/components/results/sign-exam-result-view";
 import { useLanguage } from "@/contexts/language-context";
 import { useAuth } from "@/contexts/auth-context";
 import apiClient, { isServiceUnavailable, logApiError } from "@/lib/api";
@@ -132,6 +133,8 @@ export function ExamResultsPageContent() {
     10,
   );
 
+  const hasSelectedSignResult = Number.isFinite(highlightedSignResultId) && highlightedSignResultId > 0;
+
   const [data, setData] = useState<ExamHistoryResponse | null>(null);
   const [randomHistory, setRandomHistory] =
     useState<SignRandomPracticeHistoryResponse | null>(null);
@@ -178,6 +181,19 @@ export function ExamResultsPageContent() {
         setExpandedRandomId(result.sessionId);
         return;
       }
+      if (hasSelectedSignResult) {
+        const result = await getSignExamResultById(highlightedSignResultId);
+        if (result.resultId != null && result.resultId !== highlightedSignResultId) {
+          throw new Error("Unexpected sign exam result ID");
+        }
+        const resultId = highlightedSignResultId;
+        setData({ totalExams: 0, exams: [] });
+        setRandomHistory({ totalSessions: 0, sessions: [] });
+        setSignExamHistory({ totalResults: 1, results: [{ ...result, resultId, totalQuestions: result.totalLinked }] });
+        setSignDetailsCache((prev) => ({ ...prev, [resultId]: result }));
+        setExpandedSignResultId(resultId);
+        return;
+      }
       const [theoryHistory, mixedSignHistory, signHistory] = await Promise.all([
         apiClient.get<ExamHistoryResponse>("/exams/simulations/history"),
         getRandomPracticeHistory(),
@@ -196,7 +212,7 @@ export function ExamResultsPageContent() {
     } finally {
       setIsLoading(false);
     }
-  }, [user, t, hasSelectedRandomResult, highlightedRandomSessionId]);
+  }, [user, t, hasSelectedRandomResult, highlightedRandomSessionId, hasSelectedSignResult, highlightedSignResultId]);
 
   useEffect(() => {
     fetchHistory();
@@ -352,30 +368,13 @@ export function ExamResultsPageContent() {
     toggleExpandRandom,
   ]);
 
-  useEffect(() => {
-    if (
-      !Number.isFinite(highlightedSignResultId) ||
-      highlightedSignResultId <= 0
-    ) {
-      return;
+
+  if (hasSelectedSignResult && !hasSelectedRandomResult && !isLoading && !error && !serviceDown) {
+    const selectedResult = signDetailsCache[highlightedSignResultId];
+    if (selectedResult && signExamHistory?.results.some((item) => item.resultId === highlightedSignResultId)) {
+      return <SignExamResultView key={highlightedSignResultId} result={selectedResult} />;
     }
-    if (
-      !signExamHistory?.results.some(
-        (result) => result.resultId === highlightedSignResultId,
-      )
-    ) {
-      return;
-    }
-    if (expandedSignResultId === highlightedSignResultId) {
-      return;
-    }
-    void toggleExpandSign(highlightedSignResultId);
-  }, [
-    expandedSignResultId,
-    highlightedSignResultId,
-    signExamHistory,
-    toggleExpandSign,
-  ]);
+  }
 
   return (
     <div className="space-y-6">
@@ -392,10 +391,12 @@ export function ExamResultsPageContent() {
               {t(
                 hasSelectedRandomResult
                   ? "sign_practice.history_title"
-                  : "user_sidebar.exam_history_title",
+                  : hasSelectedSignResult
+                    ? "sign_quiz.exam.result_heading"
+                    : "user_sidebar.exam_history_title",
               )}
             </PageHeroTitle>
-            {!hasSelectedRandomResult && (
+            {!hasSelectedRandomResult && !hasSelectedSignResult && (
               <PageHeroDescription>
                 {t("user_sidebar.exam_history_subtitle")}
               </PageHeroDescription>
@@ -459,7 +460,7 @@ export function ExamResultsPageContent() {
         )}
 
       {/* ── Results list ── */}
-      {!isLoading && !error && data && data.exams.length > 0 && (
+      {!hasSelectedSignResult && !isLoading && !error && data && data.exams.length > 0 && (
         <div className="space-y-6">
           {/* Summary stats */}
           {(() => {
@@ -904,6 +905,7 @@ export function ExamResultsPageContent() {
 
       {!isLoading &&
         !error &&
+        (!hasSelectedSignResult || hasSelectedRandomResult) &&
         randomHistory &&
         randomHistory.sessions.length > 0 && (
           <div className="space-y-6">
@@ -1308,6 +1310,7 @@ export function ExamResultsPageContent() {
 
       {!isLoading &&
         !error &&
+        !hasSelectedSignResult &&
         signExamHistory &&
         signExamHistory.results.length > 0 && (
           <div className="space-y-6">
@@ -1324,6 +1327,8 @@ export function ExamResultsPageContent() {
 
               return (
                 <>
+                  {!hasSelectedSignResult && (
+                    <>
                   <div className="border-t border-border/60 pt-6">
                     <div className="flex min-w-0 items-center gap-2">
                       <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
@@ -1366,6 +1371,9 @@ export function ExamResultsPageContent() {
                       </p>
                     </div>
                   </div>
+
+                    </>
+                  )}
 
                   <div className="space-y-3">
                     {signExamHistory.results.map((result) => {
@@ -1575,6 +1583,12 @@ export function ExamResultsPageContent() {
                                     <div className="space-y-3">
                                       {detail.questionResults.map(
                                         (question, questionIndex) => {
+                                          const selectedText = localizeExamText(language, {
+                                            ar: question.selectedTextAr,
+                                            nl: question.selectedTextNl,
+                                            fr: question.selectedTextFr,
+                                            en: question.selectedTextEn,
+                                          });
                                           const correctText =
                                             language === "ar"
                                               ? question.correctTextAr
@@ -1613,7 +1627,7 @@ export function ExamResultsPageContent() {
                                                     {questionIndex + 1}
                                                   </span>
                                                   <span className="text-xs font-medium text-muted-foreground">
-                                                    {question.difficulty}
+                                                    {t(`sign_quiz.${question.difficulty.toLowerCase()}`)}
                                                   </span>
                                                 </div>
                                                 {question.isCorrect ? (
@@ -1652,9 +1666,9 @@ export function ExamResultsPageContent() {
                                                         : "incorrect"
                                                   }
                                                 >
-                                                  {question.isCorrect
-                                                    ? correctText || "—"
-                                                    : "—"}
+                                                  {!question.answered
+                                                    ? t("sign_quiz.exam.not_answered")
+                                                    : selectedText || (question.isCorrect ? correctText : "") || "\u2014"}
                                                 </ResultAnswerBlock>
 
                                                 {!question.isCorrect &&

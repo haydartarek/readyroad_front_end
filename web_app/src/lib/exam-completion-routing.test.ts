@@ -45,17 +45,16 @@ describe("exam completion routing contracts", () => {
     expect(localizeHref("/exam/results?randomSignExamId=9", locale)).toBe(expected);
   });
 
-  it("does not apply the compact exam-only controls to traffic sign practice", () => {
+  it("uses the same compact exam controls and shared result view on traffic sign practice", () => {
     for (const examPage of [
       "app/(protected)/exam/[id]/page.tsx",
       "app/(protected)/practice/random/page.tsx",
       "app/traffic-signs/[signCode]/exam/[examNumber]/page.tsx",
+      "app/traffic-signs/[signCode]/practice/page.tsx",
     ]) {
       expect(source(examPage)).toContain("compactInformationBar");
       expect(source(examPage)).toContain("compactOptionGap");
     }
-    const practice = source("app/traffic-signs/[signCode]/practice/page.tsx");
-    expect(practice).not.toContain("compactInformationBar");
-    expect(practice).not.toContain("compactOptionGap");
+    expect(source("app/traffic-signs/[signCode]/practice/page.tsx")).toContain("SignPracticeResultView");
   });
 });

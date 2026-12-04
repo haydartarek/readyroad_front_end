@@ -150,16 +150,37 @@ test.each(["A1a", "B1", "C9", "D3b", "E9f", "F99b", "F83", "Zone-F111"])(
     for (const [index, question] of questions.entries()) {
       expect(screen.getByRole("img", { name: sign.nameEn })).toHaveAttribute("src", image);
       fireEvent.click(screen.getByTestId("exam-option-card"));
-      fireEvent.click(screen.getByTestId("submit-practice-answer"));
+      if (index === questions.length - 1) {
+        jest.mocked(getPracticeResults).mockResolvedValue({
+          sessionId: 18, signCode, status: "COMPLETED", startedAt,
+          nameEn: sign.nameEn, nameAr: sign.nameAr, nameNl: sign.nameNl, nameFr: sign.nameFr,
+          totalQuestions: 2, correctAnswers: 2, wrongAnswers: 0, scorePercentage: 100, passed: true,
+          questionResults: questions.map((q) => ({
+            ...q, questionId: q.id, isCorrect: true,
+            selectedChoiceId: q.id * 10, correctChoiceId: q.id * 10,
+            selectedTextEn: "Reduce speed", selectedTextAr: q.choices[0].textAr,
+            selectedTextNl: q.choices[0].textNl, selectedTextFr: q.choices[0].textFr,
+            correctTextEn: "Reduce speed", correctTextAr: q.choices[0].textAr,
+            correctTextNl: q.choices[0].textNl, correctTextFr: q.choices[0].textFr,
+            explanationEn: `Explanation ${q.id}`,
+          })),
+        });
+      }
+      fireEvent.click(screen.getByTestId("exam-next"));
       if (index === 0) {
-        fireEvent.click(await screen.findByRole("button", { name: translateMessage("en", "sign_quiz.practice.next_question") }));
+        fireEvent.click(await screen.findByRole("button", { name: translateMessage("en", "practice_exam.next_btn") }));
         await screen.findByText("Question 2");
       }
       await waitFor(() => expect(submitPracticeAnswer).toHaveBeenCalledWith(18, question.id, question.id * 10, expect.any(Number)));
     }
-    expect(await screen.findByTestId("show-answer-review")).toBeVisible();
+    expect(await screen.findByTestId("show-exam-answer-review")).toBeVisible();
     expect(mockPush).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByTestId("show-answer-review"));
-    expect(document.getElementById("answer-review")).toBeVisible();
+    fireEvent.click(screen.getByTestId("show-exam-answer-review"));
+    const first = await screen.findByTestId("result-review-first-question");
+    expect(first).toHaveTextContent("Reduce speed");
+    expect(first).toHaveTextContent("Explanation 1");
+    expect(first.querySelector("button[aria-expanded]")).toBeNull();
+    expect(await screen.findByText("Explanation 2")).toBeVisible();
+    expect(getPracticeResults).toHaveBeenLastCalledWith(18);
   },
 );

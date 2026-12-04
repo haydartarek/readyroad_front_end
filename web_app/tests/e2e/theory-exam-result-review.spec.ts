@@ -206,7 +206,7 @@ for (const [language, content] of Object.entries(localized)) {
       }
 
       await expect(firstQuestion.getByText(content.selected, { exact: true })).toBeVisible();
-      await firstQuestion.locator('button[aria-expanded="false"]').click();
+      await expect(firstQuestion.locator("button[aria-expanded]")).toHaveCount(0);
       await expect(firstQuestion.getByText(content.correct, { exact: true })).toBeVisible();
       await expect(firstQuestion.getByText(content.explanation, { exact: true })).toBeVisible();
       await expect(page.getByText(content.timeout, { exact: true }).first()).toBeVisible();

@@ -192,7 +192,7 @@ export default function TheoryExamEntry() {
             data-testid="exam-intro-surface"
             className={`${LEARNING_SECTION_CLASS} shadow-sm`}
           >
-            <div className="mx-auto max-w-4xl space-y-6">
+            <div className="mx-auto max-w-4xl space-y-4 sm:space-y-6">
               <div className="space-y-3 text-center">
                 <PageHeroTitle className="text-balance">
                   {t("practice_exam.intro_title")}
@@ -205,14 +205,14 @@ export default function TheoryExamEntry() {
 
               <div
                 data-testid="exam-summary-grid"
-                className="grid gap-3 sm:grid-cols-3"
+                className="grid gap-2 sm:grid-cols-3 sm:gap-3"
               >
                 <PageMetricCard
                   icon={<ClipboardList className="h-4 w-4" />}
                   label={t("exam.total_questions")}
                   value={String(EXAM_RULES.TOTAL_QUESTIONS)}
                   tone="primary"
-                  mobileStacked
+                  size="sm" mobileStacked
                   className="border-primary/10 bg-background/80"
                 />
 
@@ -224,7 +224,7 @@ export default function TheoryExamEntry() {
                     seconds: EXAM_RULES.DURATION_REMAINING_SECONDS,
                   })}
                   tone="primary"
-                  mobileStacked
+                  size="sm" mobileStacked
                   className="border-primary/10 bg-background/80"
                 />
 
@@ -233,7 +233,7 @@ export default function TheoryExamEntry() {
                   label={t("exam.pass_score")}
                   value={`${EXAM_RULES.PASSING_SCORE}/${EXAM_RULES.TOTAL_QUESTIONS}`}
                   tone="primary"
-                  mobileStacked
+                  size="sm" mobileStacked
                   className="border-primary/10 bg-background/80"
                 />
               </div>

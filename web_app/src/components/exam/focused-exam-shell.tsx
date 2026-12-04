@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 
 interface FocusedExamShellProps {
@@ -26,6 +27,22 @@ export function FocusedExamShell({
   compactInformationBar = false,
   children,
 }: FocusedExamShellProps) {
+  const questionNumber = counter.split("/")[0].trim();
+  const previousQuestionRef = useRef(questionNumber);
+
+  useLayoutEffect(() => {
+    if (previousQuestionRef.current === questionNumber) {
+      return;
+    }
+
+    previousQuestionRef.current = questionNumber;
+
+    window.scrollTo({
+      top: 0,
+      behavior: "instant",
+    });
+  }, [questionNumber]);
+
   const informationGridClass = timerPill
     ? difficultyLabel
       ? "grid-cols-4 lg:grid-cols-3"

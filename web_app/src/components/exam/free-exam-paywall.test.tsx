@@ -196,11 +196,21 @@ test("the paywall uses the 8-point spacing scale and readable text sizes", () =>
     />,
   );
 
+  // Content scrolls inside the sheet while the pay bar stays pinned at the bottom.
   expect(screen.getByTestId("dialog-content")).toHaveClass(
-    "max-h-[calc(100dvh-1rem)]",
-    "gap-6",
-    "p-4",
-    "sm:p-6",
+    "flex",
+    "flex-col",
+    "overflow-hidden",
+    // phone: full screen sheet
+    "h-[100dvh]",
+    "max-w-full",
+    // tablet / desktop: narrow centred card
+    "sm:max-w-md",
+    "sm:max-h-[min(860px,calc(100dvh-4rem))]",
+    // large screens: two columns
+    "lg:grid",
+    "lg:grid-cols-2",
+    "lg:max-w-4xl",
   );
 
   expect(screen.getByTestId("dialog-content").innerHTML).not.toMatch(

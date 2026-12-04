@@ -156,9 +156,9 @@ export function FreeExamPaywall({
           // Phone: full screen, so the pay bar sits on the bottom edge of the screen
           "h-[100dvh] max-h-[100dvh] w-full max-w-full rounded-none",
           // Tablet / desktop: narrow centred card, height capped on tall monitors
-          "sm:h-auto sm:max-h-[min(860px,calc(100dvh-4rem))] sm:max-w-md sm:rounded-3xl",
+          "sm:h-auto sm:max-h-[min(860px,calc(100dvh-4rem))] sm:max-w-[560px] sm:rounded-3xl",
           // Large screens: two columns (plans + pay at reading start, visual + details beside)
-          "lg:grid lg:h-[min(680px,calc(100dvh-4rem))] lg:max-h-[min(680px,calc(100dvh-4rem))] lg:max-w-4xl lg:grid-cols-2 lg:grid-rows-[minmax(0,1fr)_auto]",
+          "lg:grid lg:h-[min(800px,calc(100dvh-4rem))] lg:max-h-[min(800px,calc(100dvh-4rem))] lg:max-w-4xl xl:max-w-[960px] lg:grid-cols-2 lg:grid-rows-[minmax(0,1fr)_auto]",
         ].join(" ")}
       >
         {/* ── Scrollable content ── */}

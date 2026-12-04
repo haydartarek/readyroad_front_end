@@ -205,7 +205,8 @@ test("the paywall uses the 8-point spacing scale and readable text sizes", () =>
     "h-[100dvh]",
     "max-w-full",
     // tablet / desktop: narrow centred card
-    "sm:max-w-md",
+    "sm:max-w-[560px]",
+    "xl:max-w-[960px]",
     "sm:max-h-[min(860px,calc(100dvh-4rem))]",
     // large screens: two columns
     "lg:grid",
